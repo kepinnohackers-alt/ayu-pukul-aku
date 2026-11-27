@@ -1,0 +1,6 @@
+{
+  "name": "OpticX Pro",
+  "description": "Flagship camera with up to 500x hybrid zoom, Hasselblad, Leica, and Zeiss color profiles, 200MP & RAW DNG capture, Horizon Lock video, offline pro editing tools, and Firebase AI photo enhancement.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

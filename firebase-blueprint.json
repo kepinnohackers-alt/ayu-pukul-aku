@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "CameraPreset": {
+      "title": "CameraPreset",
+      "description": "User-saved pro camera color science and editing preset synced to Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the preset owner."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the camera preset (1-60 chars)."
+        },
+        "colorScience": {
+          "type": "string",
+          "enum": ["OFF", "HASSELBLAD", "LEICA", "ZEISS"],
+          "description": "Active color science profile."
+        },
+        "exposureBias": {
+          "type": "number",
+          "description": "Exposure compensation (-2.0 to 2.0)."
+        },
+        "contrast": {
+          "type": "number",
+          "description": "Contrast multiplier (0.5 to 1.8)."
+        },
+        "saturation": {
+          "type": "number",
+          "description": "Saturation multiplier (0.0 to 2.0)."
+        },
+        "warmth": {
+          "type": "number",
+          "description": "Color temperature warmth (-1.0 to 1.0)."
+        },
+        "sharpness": {
+          "type": "number",
+          "description": "Clarity & edge sharpness (0.0 to 2.0)."
+        },
+        "vignette": {
+          "type": "number",
+          "description": "Optical vignette intensity (0.0 to 1.0)."
+        },
+        "preferredZoom": {
+          "type": "number",
+          "description": "Default focal zoom ratio (0.6 to 500.0)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional shooting notes (0-200 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "colorScience",
+        "exposureBias",
+        "contrast",
+        "saturation",
+        "warmth",
+        "sharpness",
+        "vignette",
+        "preferredZoom",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/presets/{presetId}": {
+      "schema": {
+        "$ref": "#/entities/CameraPreset"
+      },
+      "description": "Per-user synced pro camera presets and editing recipes."
+    }
+  }
+}

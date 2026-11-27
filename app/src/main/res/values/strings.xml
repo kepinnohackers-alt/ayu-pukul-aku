@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">OpticX Pro</string>
+    <string name="camera_permission_title">Akses Kamera Diperlukan</string>
+    <string name="camera_permission_desc">OpticX Pro membutuhkan akses kamera dan mikrofon untuk mengambil foto 200MP, RAW DNG, serta merekam video dengan Horizon Lock dan audio.</string>
+    <string name="grant_permissions">Izinkan Kamera &amp; Media</string>
+    <string name="mode_night">NIGHT</string>
+    <string name="mode_video">VIDEO</string>
+    <string name="mode_photo">PHOTO</string>
+    <string name="mode_portrait">PORTRAIT</string>
+    <string name="mode_pro">PRO</string>
+    <string name="mode_200mp">200MP</string>
+    <string name="saved_to_gallery">Tersimpan otomatis ke Galeri</string>
+    <string name="offline_ready">Mode Offline Aktif</string>
+    <string name="online_ai_ready">Online · Firebase AI Siap</string>
+</resources>

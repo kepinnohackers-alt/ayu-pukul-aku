@@ -1,0 +1,88 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidColorScience(val) {
+      return val is string && val in ['OFF', 'HASSELBLAD', 'LEICA', 'ZEISS'];
+    }
+
+    function isValidPreset(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             isValidColorScience(data.colorScience) &&
+             data.exposureBias is number && data.exposureBias >= -2.0 && data.exposureBias <= 2.0 &&
+             data.contrast is number && data.contrast >= 0.5 && data.contrast <= 1.8 &&
+             data.saturation is number && data.saturation >= 0.0 && data.saturation <= 2.0 &&
+             data.warmth is number && data.warmth >= -1.0 && data.warmth <= 1.0 &&
+             data.sharpness is number && data.sharpness >= 0.0 && data.sharpness <= 2.0 &&
+             data.vignette is number && data.vignette >= 0.0 && data.vignette <= 1.0 &&
+             data.preferredZoom is number && data.preferredZoom >= 0.5 && data.preferredZoom <= 500.0 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 200));
+    }
+
+    match /users/{userId}/presets/{presetId} {
+      allow get: if isOwner(userId) && isValidId(presetId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(presetId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'colorScience', 'exposureBias',
+                         'contrast', 'saturation', 'warmth', 'sharpness',
+                         'vignette', 'preferredZoom', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'colorScience', 'exposureBias',
+                         'contrast', 'saturation', 'warmth', 'sharpness',
+                         'vignette', 'preferredZoom', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidPreset(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(presetId) &&
+                       isValidPreset(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'colorScience', 'exposureBias', 'contrast',
+                         'saturation', 'warmth', 'sharpness', 'vignette',
+                         'preferredZoom', 'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(presetId);
+    }
+  }
+}
